@@ -6,6 +6,18 @@ questions from a knowledge base (RAG), verifies the customer, runs account workf
 cancellations, plan changes, 2FA resets) through tools, streams every step live, and works in chat
 and voice with barge-in. It degrades gracefully when the LLM or a tool fails.
 
+## Live demo
+
+| | Link |
+|---|---|
+| **Support site** (chat and voice) | https://support-agent-two-lake.vercel.app/support |
+| **Operator console** (traces, metrics, tickets, failure drills) | https://nimbusdesk-agent.onrender.com/console/ |
+| **API health check** | https://nimbusdesk-agent.onrender.com/api/health |
+
+The console asks for a password; it is shared separately on request. Hosting is on free plans, so the first
+request after a quiet spell takes about a minute while the backend wakes up. Try the [demo script](#demo-script)
+below on the live site.
+
 **Design rule: code first, LLM last.** Regexes, rules and a policy engine do the work. The LLM is
 called only to phrase answers from a few hundred tokens of evidence, and only when code cannot decide.
 Most turns use no LLM at all.
@@ -77,8 +89,8 @@ The light eval replays recorded LLM replies. From the `backend` folder run
 `.venv\Scripts\python -m evals.run_conversations`. Record the replies once with `--live` and a Groq key.
 
 ## Demo script
-Open the support chat (http://localhost:3000/support) and the console (http://localhost:8000/console)
-side by side: every turn appears live in the console with its steps, tool calls, LLM prompt, tokens and cost.
+Open the support chat ([live](https://support-agent-two-lake.vercel.app/support) or http://localhost:3000/support)
+and the console ([live](https://nimbusdesk-agent.onrender.com/console/) or http://localhost:8000/console) side by side: every turn appears live in the console with its steps, tool calls, LLM prompt, tokens and cost.
 
 1. **Policy question:** "What is your refund policy for Pro?" (answered from the policy docs, with citations).
 2. **Refund, Alice:** "I want a refund for INV-10001", then "alice@example.com, card ending in 4242", then Confirm.
