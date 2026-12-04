@@ -18,6 +18,19 @@ The console asks for a password; it is shared separately on request. Hosting is 
 request after a quiet spell takes about a minute while the backend wakes up. Try the [demo script](#demo-script)
 below on the live site.
 
+## Where each requirement lives
+
+| Requirement | How it is met | Where |
+|---|---|---|
+| Streaming chat with live step status | SSE `/api/chat`; every step (safety check, search, tool call, answer check) streams as it runs | `backend/app/api/routes.py`, `frontend/src/components/StepTimeline.tsx` |
+| Voice toggle, waveform, live transcript, interruption | "Voice mode" button; browser VAD, Groq Whisper, barge-in that stops speech the moment you talk | `frontend/src/voice/` (`vad.ts`, `bargeIn.ts`, `echo.ts`), `Waveform.tsx`, `LiveTranscript.tsx` |
+| Observability drawer (prompts, latency, tokens, cost) | "Show traces" in the chat; full operator console at `/console` with span waterfall and metrics | `frontend/src/components/TraceDrawer.tsx`, `console/` |
+| RAG over support policies on a vector DB | Postgres + pgvector (Neon), hybrid BM25 + vector search, bge-small embeddings | `backend/app/rag/` |
+| Confidence thresholds and verification | Three retrieval bands (0.70 / 0.65 / 0.60); answers checked against evidence; low confidence or off-topic opens a ticket | `rag/confidence.py`, `agent/verify.py` |
+| Reasoning loop chaining 3+ tools | Custom state machine: `verify_identity` → `get_subscription` + `get_contract` (in parallel) → `fetch_tier_docs` (cites the customer's tier policy) → `execute_action` (after the customer confirms), each streamed to the UI | `backend/app/agent/machine.py`, `backend/app/tools/` |
+| Fallbacks for LLM timeouts, rate limits, tool failures | Provider router with timeouts, cooldowns and circuit breakers (Groq, then Gemini and OpenRouter when their keys are set, then a quote of the policy itself); tool timeouts and retries; failure drills in the console | `backend/app/llm/router.py`, `tools/chaos.py` |
+| Session memory across chat and voice | One session store shared by `/api/chat` and `/api/voice`; switch mid-conversation and it remembers | `backend/app/session/` |
+
 **Design rule: code first, LLM last.** Regexes, rules and a policy engine do the work. The LLM is
 called only to phrase answers from a few hundred tokens of evidence, and only when code cannot decide.
 Most turns use no LLM at all.
