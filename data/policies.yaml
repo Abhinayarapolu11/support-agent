@@ -1,0 +1,962 @@
+# NimbusDesk support policies: the single source of truth.
+# The rules engine reads the tier numbers; the help-center docs are rendered from the same
+# numbers with Jinja2, so the docs and the rules can never disagree.
+# NimbusDesk is a fictional company.
+
+company:
+  name: NimbusDesk
+  product: help-desk and ticketing software for small teams
+  support_email: support@nimbusdesk.example
+  support_hours: Monday to Friday, 8am to 6pm US Eastern
+
+tiers:
+  free:
+    name: free
+    display_name: Free
+    price_usd_month: 0
+    seats_max: 3
+    refund_window_days: 0
+    refund_cap_usd: 0
+    refund_approval_over_usd: null
+    sla_first_response_hours: 72
+    uptime_sla_pct: null
+    channels: [email]
+    cancel_notice_days: 0
+    self_serve_2fa_reset: true
+    data_export: [csv]
+  pro:
+    name: pro
+    display_name: Pro
+    price_usd_month: 29
+    seats_max: 25
+    refund_window_days: 14
+    refund_cap_usd: 500
+    refund_approval_over_usd: null
+    sla_first_response_hours: 24
+    uptime_sla_pct: 99.5
+    channels: [email, chat]
+    cancel_notice_days: 0
+    self_serve_2fa_reset: true
+    data_export: [csv, json]
+  enterprise:
+    name: enterprise
+    display_name: Enterprise
+    price_usd_month: null
+    seats_max: null
+    refund_window_days: 30
+    refund_cap_usd: 5000
+    refund_approval_over_usd: 2000
+    sla_first_response_hours: 4
+    uptime_sla_pct: 99.9
+    channels: [email, chat, phone]
+    cancel_notice_days: 30
+    self_serve_2fa_reset: false
+    data_export: [csv, json, api]
+
+docs:
+  - doc_id: about-nimbusdesk
+    title: What NimbusDesk is
+    tier: all
+    topic: guides
+    body: |
+      ## What is NimbusDesk?
+      NimbusDesk is help-desk software for small teams: customer emails and chats arrive in one shared inbox, where teammates assign, answer and track them.
+      This site is a demo: NimbusDesk is a fictional company, and no real money or accounts are involved.
+
+      ## What can the support assistant do?
+      The support assistant answers questions about NimbusDesk plans, billing and policies, by chat or voice.
+      Once you verify your identity, the assistant can refund an invoice, change your plan, cancel your subscription or reset two-factor authentication, and it asks before changing anything.
+
+  - doc_id: refunds-overview
+    title: Refund policy overview
+    tier: all
+    topic: refunds
+    body: |
+      ## Who can get a refund
+      Refunds depend on your plan. The Free plan has no charges, so there is nothing to refund.
+      Pro invoices can be refunded within {{ tiers.pro.refund_window_days }} days of the invoice date.
+      Enterprise invoices can be refunded within {{ tiers.enterprise.refund_window_days }} days of the invoice date.
+
+      ## General rules
+      Only paid invoices can be refunded. Each invoice can be refunded once.
+      Your account must be in good standing, which means an active contract with no past-due balance.
+      Refunds go back to the original payment card.
+
+  - doc_id: refunds-pro
+    title: Refunds on the Pro plan
+    tier: pro
+    topic: refunds
+    body: |
+      ## Refund window
+      Pro customers can request a refund within {{ tiers.pro.refund_window_days }} days of the invoice date.
+      Requests after {{ tiers.pro.refund_window_days }} days cannot be refunded.
+
+      ## Refund limit
+      A single Pro refund can be at most ${{ tiers.pro.refund_cap_usd }}.
+      Refunds are processed within 5 business days.
+
+  - doc_id: refunds-enterprise
+    title: Refunds on the Enterprise plan
+    tier: enterprise
+    topic: refunds
+    body: |
+      ## Refund window
+      Enterprise customers can request a refund within {{ tiers.enterprise.refund_window_days }} days of the invoice date.
+
+      ## Limits and approval
+      A single Enterprise refund can be at most ${{ tiers.enterprise.refund_cap_usd }}.
+      Refunds above ${{ tiers.enterprise.refund_approval_over_usd }} need approval from our billing team.
+      Approved refunds are processed within 10 business days.
+
+  - doc_id: billing-past-due
+    title: Past-due balances
+    tier: all
+    topic: billing
+    body: |
+      ## What past due means
+      An account is past due when an invoice has not been paid by its due date.
+      Past-due accounts cannot receive refunds or change plans until the balance is paid.
+
+      ## How to fix it
+      Update your payment card in Settings, then Billing.
+      The outstanding invoice is charged again automatically once the card is updated.
+
+  - doc_id: cancellation
+    title: Cancelling your subscription
+    tier: all
+    topic: cancellation
+    body: |
+      ## How to cancel
+      To cancel your subscription, tell the support assistant "Cancel my subscription" and confirm who you are.
+      Nothing is cancelled until you confirm.
+
+      ## Free and Pro
+      Free and Pro subscriptions can be cancelled at any time.
+      Cancellation takes effect at the end of the current billing period.
+      We do not give partial refunds for unused time.
+
+      ## Enterprise
+      Enterprise contracts need {{ tiers.enterprise.cancel_notice_days }} days of written notice before cancellation.
+      Your account manager will confirm the final date.
+
+      ## After cancelling
+      Past-due balances still have to be paid after cancelling.
+
+  - doc_id: plan-changes
+    title: Upgrading and downgrading
+    tier: all
+    topic: plans
+    body: |
+      ## Upgrades
+      Upgrades take effect immediately and the price difference is prorated.
+
+      ## Downgrades
+      Downgrades take effect at the end of the current billing period.
+      Make sure your team fits the seat limit of the new plan.
+
+      ## Enterprise changes
+      Moving to or from Enterprise is handled by our sales team, so we open a request for you.
+      Past-due accounts cannot change plans until the balance is paid.
+
+  - doc_id: pricing-tiers
+    title: Plans and pricing
+    tier: all
+    topic: plans
+    body: |
+      ## Free
+      The Free plan costs $0 and includes up to {{ tiers.free.seats_max }} seats with email support.
+
+      ## Pro
+      The Pro plan costs ${{ tiers.pro.price_usd_month }} per month and includes up to {{ tiers.pro.seats_max }} seats.
+      Pro includes email and chat support.
+
+      ## Enterprise
+      Enterprise has custom pricing and unlimited seats.
+      Enterprise includes email, chat and phone support, plus a dedicated account manager.
+
+  - doc_id: sla-support
+    title: Support response times and uptime
+    tier: all
+    topic: support
+    body: |
+      ## First response times
+      Free plan tickets get a first response within {{ tiers.free.sla_first_response_hours }} hours.
+      Pro plan tickets get a first response within {{ tiers.pro.sla_first_response_hours }} hours.
+      Enterprise plan tickets get a first response within {{ tiers.enterprise.sla_first_response_hours }} hours.
+
+      ## Uptime
+      Pro includes a {{ tiers.pro.uptime_sla_pct }}% monthly uptime commitment.
+      Enterprise includes a {{ tiers.enterprise.uptime_sla_pct }}% monthly uptime commitment.
+
+      ## Hours and channels
+      Our support team works {{ company.support_hours }}.
+      Phone support is available on Enterprise only.
+
+  - doc_id: 2fa-reset
+    title: Resetting two-factor authentication
+    tier: all
+    topic: security
+    body: |
+      ## Free and Pro
+      Free and Pro users can reset two-factor authentication through support after verifying their identity.
+      After the reset you set up your authenticator app again at your next login.
+
+      ## Enterprise
+      On Enterprise, a two-factor reset needs approval from your workspace admin, so we open a request for them.
+
+  - doc_id: data-export
+    title: Exporting your data
+    tier: all
+    topic: data
+    body: |
+      ## Export formats
+      Free plans can export tickets as CSV.
+      Pro plans can export as CSV or JSON.
+      Enterprise plans can export as CSV or JSON, or use the export API.
+
+      ## Where to export
+      Go to Settings, then Data, then Export.
+
+      ## After cancelling
+      Your data is kept for 30 days after your subscription ends, then it is deleted.
+
+  - doc_id: account-security
+    title: How we verify your identity
+    tier: all
+    topic: security
+    body: |
+      ## Verification
+      To verify your identity before we look at your account, we ask for your account email and the last 4 digits of the card on file.
+      Never share your full card number or your password with support.
+
+      ## Account lock
+      After 3 failed verification attempts the account is locked for your protection and a human agent will contact you.
+
+  - doc_id: pro-getting-started
+    title: Getting started on Pro
+    tier: pro
+    topic: guides
+    body: |
+      ## Invite your team
+      Pro includes up to {{ tiers.pro.seats_max }} seats. Invite teammates from Settings, then Team.
+
+      ## Set up the chat widget
+      Copy the widget snippet from Settings, then Channels, and paste it into your website.
+
+      ## Automations
+      Pro includes automation rules that assign and tag tickets automatically.
+
+  - doc_id: enterprise-sso-guide
+    title: Single sign-on for Enterprise
+    tier: enterprise
+    topic: guides
+    body: |
+      ## SAML single sign-on
+      Enterprise workspaces can enable SAML single sign-on from Settings, then Security.
+      You need your identity provider metadata URL.
+
+      ## User provisioning
+      SCIM provisioning creates and removes users automatically from your identity provider.
+
+      ## Help with setup
+      Your dedicated account manager can join a setup call.
+
+  - doc_id: free-limits
+    title: What the Free plan includes
+    tier: free
+    topic: guides
+    body: |
+      ## Limits
+      The Free plan includes up to {{ tiers.free.seats_max }} seats and email support only.
+      First responses arrive within {{ tiers.free.sla_first_response_hours }} hours.
+
+      ## Refunds
+      The Free plan has no charges, so there are no refunds.
+      Upgrade to Pro for chat support and more seats.
+
+  - doc_id: invoices-billing
+    title: Invoices and billing dates
+    tier: all
+    topic: billing
+    body: |
+      ## Invoices
+      Invoices are issued monthly on your billing date.
+      Invoice numbers look like INV-10001.
+      You can download every invoice from Settings, then Billing.
+
+      ## Unpaid invoices
+      Only paid invoices can be refunded.
+
+  # ---------------------------------------------------------------- billing and payments
+
+  - doc_id: payment-methods
+    title: Changing your payment card
+    tier: all
+    topic: billing
+    body: |
+      ## Update the card on file
+      Go to Settings, then Billing, then Payment method, and add the new card.
+      The new card is used for the next invoice. Earlier invoices keep the card they were paid with.
+
+      ## Accepted payment methods
+      We accept Visa, Mastercard and American Express (Amex).
+      Enterprise customers can also pay by bank transfer against an invoice.
+
+      ## Who can change it
+      Only the account owner and billing admins can see or change payment details.
+      Support never asks for your full card number.
+
+  - doc_id: failed-payments
+    title: Failed payments and retries
+    tier: all
+    topic: billing
+    body: |
+      ## When a payment fails
+      If a charge is declined, we email the billing contact and try the card again 3, 5 and 7 days later.
+      Your workspace keeps working while we retry.
+
+      ## After the last retry
+      If the third retry also fails, the invoice becomes unpaid and the account becomes past due.
+      Past-due accounts cannot receive refunds or change plans until the balance is paid.
+
+      ## Fixing it
+      Update your card in Settings, then Billing. The unpaid invoice is charged again within an hour.
+
+  - doc_id: annual-billing
+    title: Monthly and yearly billing
+    tier: all
+    topic: billing
+    body: |
+      ## Pro billed monthly or yearly
+      Pro costs ${{ tiers.pro.price_usd_month }} per month when billed monthly.
+      Billed yearly, Pro is one invoice of ${{ tiers.pro.price_usd_month * 12 }} a year.
+
+      ## Switching billing period
+      You can switch between monthly and yearly in Settings, then Billing.
+      The switch takes effect on your next billing date.
+
+      ## Refunds on yearly invoices
+      Yearly invoices follow the same refund rules as monthly ones.
+      On Pro, a yearly invoice can be refunded within {{ tiers.pro.refund_window_days }} days of the invoice date.
+
+      ## Enterprise
+      Enterprise contracts are invoiced monthly or yearly, as agreed in the contract.
+
+  - doc_id: tax-invoices
+    title: Taxes, VAT and company details on invoices
+    tier: all
+    topic: billing
+    body: |
+      ## Company name and address
+      Add your company name, billing address and purchase order number in Settings, then Billing, then Invoice details.
+      New invoices show the updated details. Past invoices can be reissued once on request.
+
+      ## VAT and sales tax
+      Customers in the EU and UK can add a VAT number in Settings, then Billing, then Invoice details.
+      With a valid VAT number, invoices use the reverse charge.
+      US sales tax is added where required by your billing address.
+
+      ## Tax exemption
+      Tax-exempt organisations can send their exemption certificate to support, and we apply it to future invoices.
+
+  - doc_id: refund-status
+    title: Tracking a refund
+    tier: all
+    topic: refunds
+    body: |
+      ## Your confirmation number
+      Every refund gets a confirmation number that starts with CONF-. Keep it if you contact us about the refund.
+
+      ## When the money arrives
+      Refunds go back to the original payment card.
+      Once processed, banks usually show the refund on your statement within 5 to 10 business days.
+
+      ## If you can't see it
+      If 10 business days have passed since processing, contact support with your confirmation number.
+
+  # ---------------------------------------------------------------- plans and account
+
+  - doc_id: pro-trial
+    title: Free trial of Pro
+    tier: all
+    topic: plans
+    body: |
+      ## How the trial works
+      New workspaces can try Pro free for 14 days. No card is needed to start.
+      During the trial you get every Pro feature, including chat support and up to {{ tiers.pro.seats_max }} seats.
+
+      ## When the trial ends
+      Add a card before the trial ends to stay on Pro at ${{ tiers.pro.price_usd_month }} per month.
+      Without a card the workspace moves to the Free plan. Nothing is deleted, but extra seats are paused.
+
+      ## One trial per company
+      Each company can take one Pro trial.
+
+  - doc_id: discounts
+    title: Nonprofit and education discounts
+    tier: all
+    topic: plans
+    body: |
+      ## Who qualifies
+      Registered nonprofits, schools and universities can get 50% off Pro.
+
+      ## How to apply
+      Send proof of status to support from an email address on your organisation's domain.
+      Once approved, the discount starts on your next invoice. It is not applied to past invoices.
+
+      ## Renewal
+      Discounts are checked once a year when your contract renews.
+
+  - doc_id: seats-management
+    title: Adding and removing seats
+    tier: all
+    topic: account
+    body: |
+      ## Seat limits
+      Free includes up to {{ tiers.free.seats_max }} seats. Pro includes up to {{ tiers.pro.seats_max }} seats.
+      Enterprise has unlimited seats.
+
+      ## Adding seats
+      Admins add seats by inviting teammates from Settings, then Team.
+      When you reach your plan's seat limit, upgrade to add more people.
+
+      ## Removing seats
+      Removing a teammate frees the seat right away. Their tickets stay in the workspace and can be reassigned.
+
+  - doc_id: user-roles
+    title: Roles and permissions
+    tier: all
+    topic: account
+    body: |
+      ## Roles
+      Owner: one per workspace. Controls billing, plans and can delete the workspace.
+      Admin: manages teammates, channels and settings, but not the plan.
+      Agent: works on tickets.
+      Light agent: can read tickets and add private notes. Light agents do not use a seat.
+
+      ## Changing a role
+      Owners and admins change roles from Settings, then Team.
+
+      ## Custom roles
+      Enterprise workspaces can create custom roles with their own permissions.
+
+  - doc_id: ownership-transfer
+    title: Transferring account ownership
+    tier: all
+    topic: account
+    body: |
+      ## Transfer to a teammate
+      The current owner can make another admin the owner from Settings, then Team.
+      There is one owner per workspace, so the old owner becomes an admin.
+
+      ## If the owner has left
+      If the owner left your company, an admin can ask support to transfer ownership.
+      We confirm it with your company's billing contact before making the change.
+
+  - doc_id: close-account
+    title: Deleting your workspace
+    tier: all
+    topic: data
+    body: |
+      ## Before you delete
+      Deleting a workspace removes all tickets, contacts and settings. It cannot be undone.
+      Export your data first from Settings, then Data, then Export.
+
+      ## How to delete
+      End any paid plan first. Then the owner can delete the workspace from Settings, then Account.
+      Past-due balances still have to be paid.
+
+      ## What happens next
+      Data is removed from our systems within 30 days, and from backups within a further 35 days.
+
+  # ---------------------------------------------------------------- data, privacy and security
+
+  - doc_id: data-retention
+    title: Data retention and privacy requests
+    tier: all
+    topic: data
+    body: |
+      ## Deleted tickets
+      Deleted tickets go to Trash for 30 days, then they are permanently removed.
+
+      ## Privacy requests
+      Your customers can ask you to export or erase their personal data.
+      Admins handle these requests from the contact's profile with Export contact or Erase contact.
+
+      ## Where data is stored
+      Workspaces are hosted in the US by default. Enterprise workspaces can choose EU hosting.
+
+  - doc_id: security-compliance
+    title: Security and compliance
+    tier: all
+    topic: security
+    body: |
+      ## Encryption
+      Data is encrypted in transit and at rest.
+
+      ## Reports
+      Enterprise customers can request our latest security report and penetration test summary through their account manager.
+
+      ## Audit log
+      Enterprise workspaces include an audit log of sign-ins and setting changes, kept for one year.
+
+  - doc_id: login-troubleshooting
+    title: Can't sign in
+    tier: all
+    topic: security
+    body: |
+      ## Forgot your password
+      Use Forgot password on the sign-in page. The reset link works for 1 hour.
+      Support cannot see or set your password.
+
+      ## Too many attempts
+      After 5 wrong passwords in a row, sign-in is paused for 15 minutes.
+
+      ## Lost your authenticator
+      If you lost access to your two-factor app, ask support for a two-factor reset.
+
+      ## Single sign-on
+      If your company uses single sign-on, sign in through your identity provider instead of a password.
+
+  # ---------------------------------------------------------------- support, uptime and status
+
+  - doc_id: support-channels
+    title: How to contact support
+    tier: all
+    topic: support
+    body: |
+      ## Channels by plan
+      Free: {{ tiers.free.channels | join(", ") }}.
+      Pro: {{ tiers.pro.channels | join(", ") }}.
+      Enterprise: {{ tiers.enterprise.channels | join(", ") }}.
+
+      ## Hours
+      Our team works {{ company.support_hours }}. The AI assistant answers at any time.
+
+      ## Booking a call
+      You can ask the assistant to book a call back at a time that suits you.
+      Each customer can have up to two calls booked at once.
+
+  - doc_id: uptime-credits
+    title: Uptime credits
+    tier: all
+    topic: support
+    body: |
+      ## When you get a credit
+      If monthly uptime falls below your plan's commitment, you can claim a service credit.
+      Pro commitment: {{ tiers.pro.uptime_sla_pct }}%. Enterprise commitment: {{ tiers.enterprise.uptime_sla_pct }}%.
+
+      ## Credit amounts
+      Below the commitment: 10% of that month's fee.
+      Below 99.0%: 25% of that month's fee.
+
+      ## How to claim
+      Contact support within 30 days of the end of the affected month. Credits apply to your next invoice.
+      The Free plan has no uptime commitment and no credits.
+
+  - doc_id: status-incidents
+    title: Outages and the status page
+    tier: all
+    topic: support
+    body: |
+      ## Checking status
+      The status page shows each part of NimbusDesk and any open incident. You can also ask the assistant whether something is down.
+
+      ## During an incident
+      We post an update at least every 30 minutes until the incident is resolved.
+
+      ## After an incident
+      For major incidents we publish a short report within 5 business days, covering what happened and what we changed.
+
+  # ---------------------------------------------------------------- product guides
+
+  - doc_id: email-channel
+    title: Connecting your support email
+    tier: all
+    topic: guides
+    body: |
+      ## Forward your support address
+      Each workspace has a NimbusDesk forwarding address in Settings, then Channels, then Email.
+      Forward your support inbox to it and every email becomes a ticket.
+
+      ## Sending as your domain
+      Add the SPF and DKIM records shown in the same screen so replies come from your own domain.
+
+      ## Delays
+      If emails take longer than usual to become tickets, check the status page.
+
+  - doc_id: chat-widget
+    title: Customising the chat widget
+    tier: all
+    topic: guides
+    body: |
+      ## Availability
+      The website chat widget is included on Pro and Enterprise. The Free plan uses email only.
+
+      ## Appearance
+      Change the colour, greeting and position in Settings, then Channels, then Chat.
+
+      ## Office hours
+      Outside your office hours, the widget can collect an email address and create a ticket instead.
+
+  - doc_id: automations
+    title: Automations and macros
+    tier: all
+    topic: guides
+    body: |
+      ## Automations
+      Automation rules assign, tag and prioritise tickets when they arrive. They are included on Pro and Enterprise.
+
+      ## Macros
+      Macros are saved replies that can also set fields, such as status or tags, in one click.
+
+      ## Limits
+      Pro workspaces can have up to 50 active automation rules. Enterprise has no limit.
+
+  - doc_id: integrations
+    title: Integrations
+    tier: all
+    topic: guides
+    body: |
+      ## Notifications
+      Send new-ticket and mention alerts to Slack or Microsoft Teams from Settings, then Integrations.
+
+      ## Issue trackers
+      Link tickets to Jira or GitHub issues so agents can see when a bug is fixed.
+
+      ## Plan availability
+      Integrations are included on Pro and Enterprise.
+
+  - doc_id: api-access
+    title: API access and rate limits
+    tier: all
+    topic: guides
+    body: |
+      ## Who can use the API
+      The REST API is available on Pro and Enterprise. Create a key in Settings, then Developers.
+
+      ## Rate limits
+      Pro: 100 requests per minute. Enterprise: 1,000 requests per minute.
+      Requests over the limit get an HTTP 429 response. Wait and retry.
+
+      ## Bulk export
+      Enterprise workspaces can also export data in bulk with the export API.
+
+  - doc_id: reports-analytics
+    title: Reports and analytics
+    tier: all
+    topic: guides
+    body: |
+      ## Built-in reports
+      Every plan shows ticket volume and first response time.
+      Pro adds satisfaction scores, agent performance and SLA reports.
+
+      ## Custom reports
+      Enterprise can build custom reports and schedule them by email.
+
+  - doc_id: mobile-app
+    title: Mobile apps
+    tier: all
+    topic: guides
+    body: |
+      ## Apps for agents
+      NimbusDesk has apps for iPhone and Android. Agents can reply to tickets and get push notifications.
+
+      ## Signing in
+      Sign in with the same email and password, or with single sign-on if your company uses it.
+
+  - doc_id: attachments-storage
+    title: Attachments and storage limits
+    tier: all
+    topic: data
+    body: |
+      ## File size
+      Each attachment can be up to 20 MB.
+
+      ## Storage per plan
+      Free: 1 GB per workspace. Pro: 10 GB per seat. Enterprise: unlimited.
+
+      ## When storage is full
+      New attachments are blocked, but tickets still arrive. Delete old attachments or upgrade to free up space.
+
+  - doc_id: enterprise-onboarding
+    title: Your Enterprise account manager
+    tier: enterprise
+    topic: guides
+    body: |
+      ## Dedicated account manager
+      Every Enterprise customer has a dedicated account manager.
+      They run your onboarding call, help with single sign-on and data migration, and hold quarterly reviews.
+
+      ## Phone support
+      Enterprise includes phone support during {{ company.support_hours }}.
+      First responses arrive within {{ tiers.enterprise.sla_first_response_hours }} hours.
+
+      ## Contract changes
+      Seat changes, renewals and cancellation notice go through your account manager.
+
+  # ---- Added with the third knowledge-base round (19 articles). All made up. ----
+  - doc_id: import-helpdesk
+    title: Importing from another help desk
+    tier: all
+    topic: guides
+    body: |
+      ## What we import
+      The import tool copies tickets, customers, agents, tags and attachments from another help desk or from a CSV file. Open Settings, then Import, and follow the steps.
+
+      ## How long it takes
+      Most imports of up to 50,000 tickets finish within 24 hours. You can keep working while it runs.
+
+      ## Help with migration
+      Enterprise customers get a guided migration from their account manager.
+
+  - doc_id: tags-views
+    title: Ticket tags, views and assignment
+    tier: all
+    topic: guides
+    body: |
+      ## Tags
+      Add tags to tickets to group them by topic, such as billing or bug. Tags can be added by hand or by an automation rule.
+
+      ## Views
+      A view is a saved ticket list, such as "Unassigned" or "Waiting on customer". Each agent can pin up to 20 views.
+
+      ## Assignment
+      Tickets can be assigned by hand or with round-robin assignment, which shares new tickets evenly between online agents.
+      Round-robin assignment is included on Pro and Enterprise.
+
+  - doc_id: csat-surveys
+    title: Customer satisfaction surveys
+    tier: all
+    topic: guides
+    body: |
+      ## How surveys work
+      When a ticket is solved, NimbusDesk can email the customer a one-question satisfaction survey: good or bad, with an optional comment.
+
+      ## Turning surveys on
+      Go to Settings, then Satisfaction. Surveys are included on Pro and Enterprise.
+
+      ## Results
+      Satisfaction scores appear in the Reports page, per agent and per team.
+
+  - doc_id: help-center
+    title: Your help center
+    tier: all
+    topic: guides
+    body: |
+      ## Self-service articles
+      Every workspace can publish a help center: public articles your customers can search before they open a ticket.
+
+      ## Custom domain
+      Pro and Enterprise can show the help center on their own domain, such as help.yourcompany.com, with a free TLS certificate.
+
+      ## Languages
+      Articles can be published in more than one language. The help center shows the reader's browser language when a translation exists.
+
+  - doc_id: email-deliverability
+    title: Email deliverability, SPF and DKIM
+    tier: all
+    topic: guides
+    body: |
+      ## Why it matters
+      Replies sent from your own address can land in spam unless your domain authorises NimbusDesk to send for it.
+
+      ## Setting up SPF and DKIM
+      In Settings, then Email, then Domains, NimbusDesk shows two DNS records. Add them at your domain provider.
+      Verification usually completes within an hour.
+
+      ## Bounces
+      If a reply bounces, the ticket shows a warning so the agent can contact the customer another way.
+
+  - doc_id: webhooks
+    title: Webhooks
+    tier: all
+    topic: guides
+    body: |
+      ## What webhooks do
+      A webhook sends a message to your own server when something happens, such as a new ticket or a status change.
+
+      ## Setting one up
+      Go to Settings, then Developers, then Webhooks, and add the address of your endpoint. Webhooks are available on Pro and Enterprise.
+
+      ## Failed deliveries
+      If your server does not answer, NimbusDesk retries for up to 24 hours, then pauses the webhook and emails the admin.
+
+  - doc_id: sms-whatsapp
+    title: SMS and WhatsApp channels
+    tier: all
+    topic: guides
+    body: |
+      ## Messaging channels
+      Enterprise workspaces can receive and answer SMS and WhatsApp messages as tickets, next to email and chat.
+
+      ## Setting up
+      Your account manager connects the phone number during onboarding.
+
+      ## Costs
+      Message delivery fees from the messaging provider are passed through at cost on your monthly invoice.
+
+  - doc_id: audit-log
+    title: Audit log
+    tier: enterprise
+    topic: security
+    body: |
+      ## What is recorded
+      The audit log records sign-ins, role changes, exports, deleted tickets and changes to settings, with the user and the time.
+
+      ## Who can see it
+      Workspace owners and admins on Enterprise can view the audit log in Settings, then Security.
+
+      ## How long it is kept
+      Audit log entries are kept for one year and can be exported as CSV.
+
+  - doc_id: ip-allowlist
+    title: IP allowlist
+    tier: enterprise
+    topic: security
+    body: |
+      ## Restricting access
+      Enterprise admins can limit sign-in to agents connecting from approved IP address ranges.
+
+      ## Setting it up
+      Add your office or VPN ranges in Settings, then Security, then IP allowlist. Add your own address first so you are not locked out.
+
+      ## Customers are not affected
+      The allowlist applies only to agents. Customers can still email you and use the chat widget from anywhere.
+
+  - doc_id: gdpr-dpa
+    title: GDPR and the data processing agreement
+    tier: all
+    topic: data
+    body: |
+      ## Data processing agreement
+      Every paid plan can sign our data processing agreement (DPA). Download and sign it in Settings, then Legal.
+
+      ## Your role and ours
+      You are the data controller for your customers' data. NimbusDesk acts as the data processor.
+
+      ## Subprocessors
+      The list of subprocessors we use, and where they are located, is on the Legal page. We give 30 days' notice before adding a new one.
+
+  - doc_id: accessibility
+    title: Accessibility
+    tier: all
+    topic: guides
+    body: |
+      ## Our standard
+      The agent workspace and the chat widget aim to meet WCAG 2.1 level AA.
+
+      ## Features
+      Every screen works with a keyboard and a screen reader. The chat widget supports larger text and high-contrast colours.
+
+      ## Reporting a problem
+      If something is hard to use with assistive technology, tell support and we will treat it as a bug.
+
+  - doc_id: acceptable-use
+    title: Acceptable use and account suspension
+    tier: all
+    topic: account
+    body: |
+      ## What is not allowed
+      NimbusDesk may not be used for spam, phishing, harassment or anything illegal.
+
+      ## Suspension
+      An account is suspended only if it breaks the acceptable use policy. Before a suspension we email the account owner with the reason, unless the activity is putting other customers at risk. The suspension email always states the reason.
+
+      ## Appeals
+      To appeal a suspension, reply to the suspension email. A person reviews every appeal within 2 business days.
+
+  - doc_id: chargebacks
+    title: Payment disputes and chargebacks
+    tier: all
+    topic: billing
+    body: |
+      ## Talk to us first
+      If a charge looks wrong, contact support before disputing it with your bank. Most billing problems are fixed within one business day.
+
+      ## If a chargeback is opened
+      While a chargeback is open, the workspace stays active. If the bank rules in your favour, the charge is reversed.
+
+      ## Duplicate charges
+      If you were charged twice for the same invoice, we refund the duplicate in full.
+
+  - doc_id: price-changes
+    title: Price changes
+    tier: all
+    topic: plans
+    body: |
+      ## Notice
+      We give at least 30 days' notice by email before a price change affects your plan.
+
+      ## Yearly plans
+      If you pay yearly, your price stays the same until your next renewal.
+
+      ## Enterprise contracts
+      Enterprise prices are fixed for the length of your contract.
+
+  - doc_id: coupons
+    title: Coupons and promo codes
+    tier: all
+    topic: billing
+    body: |
+      ## Using a code
+      Enter a promo code in Settings, then Billing, before you upgrade. The discount appears on your next invoice.
+
+      ## Rules
+      Only one code can be used at a time. Codes cannot be added to an invoice that has already been paid, and they cannot be combined with nonprofit or education discounts.
+
+  - doc_id: currencies
+    title: Currencies and payment
+    tier: all
+    topic: billing
+    body: |
+      ## Currencies
+      You pay in US dollars. If you pay with a card in euros, pounds or another currency, your card provider converts the charge to your own currency and may add a conversion fee.
+
+      ## Invoices
+      Invoices always show the amount in US dollars.
+
+  - doc_id: referral-program
+    title: Referral program
+    tier: all
+    topic: billing
+    body: |
+      ## How it works
+      Share your referral link from Settings, then Billing. With the referral program, when a new workspace you referred pays for its first month, you both get one month of Pro credit.
+
+      ## Limits
+      You can earn up to 12 months of credit. Credit is applied to future invoices and cannot be paid out.
+
+  - doc_id: change-email
+    title: Changing your sign-in email
+    tier: all
+    topic: account
+    body: |
+      ## Changing it yourself
+      To change your sign-in email, go to Profile, then Email, and enter the new address. We email a confirmation link to the new address. The change takes effect when you click that link.
+
+      ## Billing contact
+      The billing contact email is separate. The workspace owner changes it in Settings, then Billing.
+
+  - doc_id: notifications
+    title: Notification settings
+    tier: all
+    topic: guides
+    body: |
+      ## Choosing your alerts
+      Each agent chooses which emails and push notifications they get in Profile, then Notifications:
+      new tickets, mentions, assignments and SLA warnings.
+
+      ## Quiet hours
+      Set quiet hours to pause push notifications outside your working day. Urgent SLA warnings still arrive.
+
+  - doc_id: browser-requirements
+    title: Supported browsers
+    tier: all
+    topic: guides
+    body: |
+      ## Supported browsers
+      The supported browsers are the latest two versions of Chrome, Edge, Firefox and Safari.
+
+      ## If something looks broken
+      Clear the browser cache, turn off extensions that block scripts, and reload. If the problem stays, check the status page.

@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+/* "Clear skies": NimbusDesk borrows from weather instruments. Ink and sky for structure,
+   one warm signal for "needs you", and forecast colors that say how a request is going. */
+:root {
+  --bg: #f2f5f8;          /* overcast morning */
+  --surface: #ffffff;
+  --sunken: #e8eef3;
+  --line: #d6dfe7;
+  --ink: #0f1b2a;         /* text */
+  --muted: #566779;
+  --sky: #2b6cb0;         /* accent: links, primary buttons */
+  --sky-soft: #dcebf8;
+  --clear: #1c8c6a;       /* forecast: done */
+  --clear-soft: #dcf2e9;
+  --cloudy: #b7791f;      /* forecast: waiting on you */
+  --cloudy-soft: #fbefd8;
+  --storm: #c2413a;       /* forecast: a person has it / failed */
+  --storm-soft: #fbe3e0;
+  --grid: rgba(15, 27, 42, 0.05);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a111c;        /* night sky */
+    --surface: #111b29;
+    --sunken: #0d1622;
+    --line: #213045;
+    --ink: #e6edf5;
+    --muted: #93a5ba;
+    --sky: #6aaef0;
+    --sky-soft: #15283f;
+    --clear: #4fd1a5;
+    --clear-soft: #10291f;
+    --cloudy: #f0b455;
+    --cloudy-soft: #2e2412;
+    --storm: #ff8a80;
+    --storm-soft: #331816;
+    --grid: rgba(230, 237, 245, 0.04);
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --color-clear: var(--clear);
+  --color-clear-soft: var(--clear-soft);
+  --color-cloudy: var(--cloudy);
+  --color-cloudy-soft: var(--cloudy-soft);
+  --color-storm: var(--storm);
+  --color-storm-soft: var(--storm-soft);
+  --font-sans: var(--nf-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--nf-display), var(--nf-body), ui-sans-serif, sans-serif;
+  --font-mono: var(--nf-readout), ui-monospace, Consolas, monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* Wide screens: the page moves over for the trace drawer instead of sitting under it. */
+@media (min-width: 1024px) {
+  body:has(#trace-drawer) {
+    padding-right: 25rem;
+  }
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+/* Weather-chart grid used behind heroes and the forecast panel. */
+.chart-grid {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.readout {
+  font-family: var(--nf-readout), ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.eyebrow {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+}
+
+@keyframes drift {
+  from { transform: translateX(-6px); }
+  to { transform: translateX(6px); }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drift { animation: drift 6s ease-in-out infinite alternate; }
+  .breathe { animation: breathe 2.4s ease-in-out infinite; }
+}

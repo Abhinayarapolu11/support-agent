@@ -1,0 +1,251 @@
+# Intent rules for IntentClassifier.
+# Patterns are Python regexes matched with re.search + re.IGNORECASE on normalised text.
+# Lower priority number wins when several intents match.
+# Single-quoted YAML strings: backslashes are literal, a single quote is written as ''.
+
+intents:
+  - name: talk_to_human
+    priority: 1
+    patterns:
+      - '\b(human|real person|live agent|representative|someone real)\b'
+      - '\b(speak|talk|chat) (to|with) (a |an )?(agent|person|someone|manager)\b'
+      - '\bescalate\b'
+    exemplars:
+      - I want to talk to a person
+      - connect me with support staff
+      - get me a manager
+
+  - name: policy_question
+    priority: 2
+    patterns:
+      - '\bpolic(y|ies)\b'
+      - '\bsla\b'
+      - '\bterms of service\b'
+      - '\bdo you (offer|support|have)\b'
+      - '\buptime\b'
+      - '\bwhat(''s| is) (nimbus ?desk|this (app|site|website|company|product))\s*[?.!]*$'
+      - '\bwhat does (nimbus ?desk|this (app|site|website|company|product)) do\b'
+      - '\b(tell me )?about (nimbus ?desk|this (app|site|website|company))\s*[?.!]*$'
+      - '\bwhat can (you|this assistant|the assistant) (do|help)( me)?( with)?( for me)?\s*[?.!]*$'
+      - '\bis (this|nimbus ?desk) (a |an )?(real|fake|demo|fictional)( (company|business|app|site|website))?\s*[?.!]*$'
+    exemplars:
+      - what is nimbusdesk
+      - what does this app do
+      - how long do refunds take
+      - what is the first response time for pro
+      - is phone support available
+      - how many seats does the pro plan include
+      - what formats can i export my data in
+      - how do i set up single sign-on
+      - where can i find my invoices
+      - how do i update my payment card
+      - do you accept bank transfers
+      - what happens if my payment fails
+      - how much is the annual plan
+      - can i get a vat invoice
+      - how long until a refund shows on my statement
+      - can i try pro for free
+      - do you have nonprofit pricing
+      - how do i invite more teammates
+      - what permissions does an admin have
+      - how do i transfer ownership of our workspace
+      - how do i delete our workspace and all data
+      - how long do you keep deleted tickets
+      - where is my data stored
+      - is nimbusdesk secure
+      - i cannot sign in
+      - what are your support hours
+      - do you give credits for downtime
+      - how do i forward support emails into nimbusdesk
+      - can i customise the chat widget
+      - how do automations work
+      - do you integrate with slack
+      - what are the api limits
+      - what reports are available
+      - do you have a mobile app
+      - how big can attachments be
+      - what does my account manager do
+      - how do i move our tickets from another help desk
+      - can tickets be assigned automatically
+      - can we survey customers after a ticket is solved
+      - our replies end up in spam
+      - can i see who changed our settings
+      - can we restrict where agents sign in from
+      - will you sign a data processing agreement
+      - does it work with a screen reader
+      - why was my account suspended
+      - will my price go up
+      - where do i enter a promo code
+      - how do i change the email i sign in with
+      - which browsers do you support
+
+  - name: reset_2fa
+    priority: 3
+    patterns:
+      - '\b2fa\b'
+      - '\btwo[- ]?factor\b'
+      - '\bauthenticator\b'
+    exemplars:
+      - i lost my phone and cannot log in with my code
+      - reset my login codes
+
+  - name: refund_request
+    priority: 4
+    patterns:
+      - '\brefund'
+      - '\bmoney back\b'
+      - '\b(charged twice|double charged|overcharged)\b'
+    exemplars:
+      - i want my money returned for last month
+      - please reverse this charge
+
+  - name: cancel_subscription
+    priority: 5
+    patterns:
+      - '\bcancel\b'
+      - '\bunsubscribe\b'
+      - '\bclose my account\b'
+    exemplars:
+      - i want to stop my subscription
+      - end my nimbusdesk plan
+
+  - name: plan_change
+    priority: 6
+    patterns:
+      - '\b(upgrade|downgrade)\b'
+      - '\b(switch|change|move) (me )?(to|my plan|plans?|tiers?)\b'
+    exemplars:
+      - move my team to a bigger plan
+      - i want a cheaper plan
+
+  - name: account_status
+    priority: 7
+    patterns:
+      - '\bwhat(''s| is) my (plan|tier|contract|subscription|renewal date)\b'
+      - '\bwhat plan am i\b'
+      - '\bam i (on|subscribed)\b'
+      - '\bmy (plan|contract|account|subscription) status\b'
+      - '\bwhen does my (plan|contract|subscription) renew\b'
+    exemplars:
+      - which plan do we have
+      - when does our contract renew
+
+  - name: out_of_scope
+    priority: 8
+    patterns:
+      - '\b(weather|poem|joke|stocks?|bitcoin|recipe|lawyer|lawsuit|medical|diagnos\w*)\b'
+      - '\bsue\b'
+    exemplars:
+      - who won the football game last night
+      - what is the capital of australia
+      - help me with my homework
+
+  - name: greeting
+    priority: 9
+    patterns:
+      - '^(hi|hello|hey|good (morning|afternoon|evening))\b'
+    exemplars:
+      - hi
+      - hello there
+
+  - name: thanks
+    priority: 10
+    patterns:
+      # Only a thank-you that opens or closes the message: "Translate thank you into Spanish" is not one.
+      - '^(ok(ay)?,? |great,? |perfect,? )?(thanks|thank you|thx|cheers|appreciate it)\b'
+      - '\b(thanks|thank you|thx|appreciate it)( so much| very much| a lot| again)?[.! ]*$'
+    exemplars:
+      - thank you so much
+
+  - name: goodbye
+    priority: 11
+    patterns:
+      - '\b(bye|goodbye|that''s all|that is all)\b'
+    exemplars:
+      - that is everything for today
+
+  - name: service_status
+    priority: 12
+    patterns:
+      - '\b(outage|incident|status page|service status|system status|systems? (down|status))\b'
+      - '\bis (nimbusdesk|it|the (app|api|site|dashboard|email|voice)\w*) (down|up|working|broken)\b'
+      - '\b(anything|something) (down|broken)\b'
+    exemplars:
+      - is nimbusdesk having problems right now
+      - are your servers down
+
+  - name: invoice_history
+    priority: 13
+    patterns:
+      - '\b(show|list|see|view) (me )?(all )?(my|our) (invoices|bills|billing history|payments|charges)\b'
+      - '\b(billing history|payment history|past invoices|my invoices)\b'
+    exemplars:
+      - what have i been charged
+      - which invoices do i have
+
+  - name: callback_request
+    priority: 14
+    patterns:
+      - '\b(call me( back)?|callback|call back|ring me|phone me)\b'
+      - '\bschedule (a |an )?(call|callback|phone call)\b'
+    exemplars:
+      - can someone phone me tomorrow
+      - i would like a call from your team
+
+  # Help-center topics added with the bigger knowledge base. Checked LAST (priority 15), so any
+  # account action, status or callback rule above still wins ("cancel my trial" is a cancel).
+  - name: policy_question
+    priority: 15
+    patterns:
+      - '\b(vat|sales tax|tax[- ]exempt\w*|purchase order)\b'
+      - '\b(free )?trial\b'
+      - '\b(rate limits?|api (keys?|access|limits?))\b'
+      - '\b(automation rules?|macros?|integrations?|slack|microsoft teams|jira)\b'
+      - '\b(attachments?|storage limits?|file size)\b'
+      - '\b(mobile apps?|iphone app|android app)\b'
+      - '\b(light agents?|user roles?|permissions?|account manager)\b'
+      - '\b(nonprofits?|non-profit|education discount|discounts?)\b'
+      - '\b(yearly|annual|annually) (billing|plan|invoice|price)\b'
+      - '\b(encrypt\w*|security report|data residency|hosted in the eu)\b'
+      - '\b(forgot|forgotten|lost|reset|change) (my |our |the )?password\b'
+      - '\b(can''?t|cannot|unable to|not able to) (log ?in|sign ?in)\b'
+      # third knowledge-base round
+      - '\b(import\w*|migrat\w*)\b.{0,30}\b(tickets?|help ?desk|data|customers)\b'
+      - '\b(ticket tags|tagging|saved views|round[- ]robin)\b'
+      - '\b(satisfaction surveys?|csat)\b'
+      - '\b(help ?cent(er|re)|knowledge base|custom domain)\b'
+      - '\b(spf|dkim|deliverability|(going|goes|land\w*) (to|in) spam)\b'
+      - '\bwebhooks?\b'
+      - '\b(sms|whatsapp|text messages?)\b'
+      - '\b(audit log|ip allow ?list|allowlist|whitelist)\b'
+      - '\b(gdpr|dpa|data processing agreement|subprocessors?)\b'
+      - '\b(accessib\w*|screen readers?|wcag)\b'
+      - '\b(acceptable use|suspend\w*|suspension)\b'
+      - '\b(chargebacks?|dispute (a|the) charge)\b'
+      - '\b(price (change|increase)s?|rais\w* (the |your )?prices?|pricing changes?)\b'
+      - '\b(coupons?|promo codes?|discount codes?)\b'
+      - '\b(currenc(y|ies)|pay in (euros?|eur|gbp|pounds))\b'
+      - '\b(referrals?|refer a friend)\b'
+      - '\b(change|update) (my |the )?(sign[- ]?in |login )?email\b'
+      - '\b(push notifications?|notification settings|quiet hours)\b'
+      - '\b(supported browsers?|which browsers?|browser support)\b'
+
+action_intents: [reset_2fa, refund_request, cancel_subscription, plan_change]
+
+# An embedding match alone may only pick these. Escalation and account actions need a rule
+# match or the LLM fallback, so a vague message never opens a ticket or starts a refund.
+embedding_intents: [policy_question, greeting, thanks, goodbye, out_of_scope]
+
+yes_patterns:
+  - '^(yes|yep|yeah|sure|ok|okay|confirm|go ahead|do it|please do|y)\b'
+
+no_patterns:
+  - '^(no|nope|cancel|don''t|do not|stop|n)\b'
+
+question_patterns:
+  - '^(what|what''s|whats|how|when|which|where|why|who|is|are|does|do|can i|could i)\b'
+  - '\?\s*$'
+
+request_patterns:
+  - '\b(i want|i''d like|i would like|i need|please|can you|could you|for me)\b'
+  - '^(refund|cancel|reset|upgrade|downgrade|change|switch)\b'

@@ -1,0 +1,49 @@
+# Service status for the get_service_status tool and the public /status page (demo data).
+# state: operational | degraded | outage
+# history: resolved incidents, newest first (the status page shows them; the assistant mentions
+# ones resolved in the last 7 days).
+updated: "2026-12-01T09:00:00Z"
+components:
+  - name: Web app
+    state: operational
+  - name: API
+    state: operational
+  - name: Email channel
+    state: degraded
+    note: Incoming email tickets are arriving up to 10 minutes late. We're working on it.
+  - name: Voice support
+    state: operational
+  - name: Data export
+    state: operational
+  - name: Mobile apps
+    state: operational
+  - name: Integrations
+    state: operational
+  - name: Reports and analytics
+    state: operational
+incidents:
+  - title: Delayed email ticket intake
+    state: investigating
+    started: "2026-12-01T07:40:00Z"
+    update: Emails reach your inbox, but a few take up to 10 minutes. No messages are lost.
+history:
+  - title: Slow dashboard loading for some EU workspaces
+    date: "2026-11-29"
+    duration: 47 minutes
+    summary: A database failover in our EU region slowed dashboards. No data was lost.
+  - title: Chat widget not loading on some websites
+    date: "2026-11-21"
+    duration: 25 minutes
+    summary: A faulty widget release was rolled back. Chats sent during the incident were delivered afterwards.
+  - title: API errors for bulk export
+    date: "2026-11-12"
+    duration: 1 hour 10 minutes
+    summary: Large export requests timed out. We added capacity and raised the timeout.
+  - title: Delayed push notifications on Android
+    date: "2026-11-03"
+    duration: 3 hours
+    summary: A notification provider outage delayed alerts. Tickets were not affected.
+  - title: Sign-in failures with single sign-on
+    date: "2026-10-27"
+    duration: 35 minutes
+    summary: An expired certificate broke SAML sign-in. Password sign-in kept working.

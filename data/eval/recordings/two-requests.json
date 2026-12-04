@@ -1,0 +1,3 @@
+[
+  "{\"steps\":[{\"intent\":\"refund_request\",\"invoice_id\":\"INV-70002\"},{\"intent\":\"cancel_subscription\"}]}"
+]

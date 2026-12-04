@@ -1,0 +1,24 @@
+# Render blueprint for the API and operator console (free web service, Docker).
+# Render asks for the two `sync: false` values when you create it. Never commit keys.
+services:
+  - type: web
+    name: nimbusdesk-agent
+    runtime: docker
+    plan: free
+    region: oregon            # create the Neon database in AWS US West 2 (Oregon) too
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      # The console password. Render makes it up: copy it from the Environment page.
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: LLM_MODE
+        value: live
+      # The customer site uses no cookies, so any origin may call the API.
+      - key: CORS_ORIGINS
+        value: '["*"]'

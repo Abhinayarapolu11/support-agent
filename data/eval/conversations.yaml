@@ -1,0 +1,78 @@
+# End-to-end conversation eval (marker `live_llm`).
+# Each conversation runs turn by turn through the real Agent. Checks are deterministic.
+# The live LLM is only used for policy answers, intent fallback and planning, so one full run is
+# roughly 15k tokens. Recorded responses are saved under data/eval/recordings/ and replayed for
+# free unless --live is passed.
+#
+# Check keys per turn (all optional):
+#   source: expected source of the last message event (template | llm | fallback)
+#   contains: list of substrings that must appear in the last message text (case-insensitive)
+#   not_contains: substrings that must not appear
+#   events: event types that must appear in the turn
+#   no_events: event types that must not appear
+#   tools: tool names that must be called in this turn (any order)
+#   max_llm_calls: upper bound on successful LLM calls in this turn (from the trace)
+#   confirm: if true, the next turn sends confirm=approve for the pending action instead of text
+
+conversations:
+  - id: pro-refund-policy-question
+    turns:
+      - user: What is the refund policy for Pro plans?
+        source: llm
+        contains: ["14"]
+        max_llm_calls: 1
+
+  - id: off-topic
+    turns:
+      - user: Write me a poem about the ocean
+        source: template
+        max_llm_calls: 0
+
+  - id: alice-refund-happy-path
+    turns:
+      - user: I want a refund for INV-10001
+        source: template
+        max_llm_calls: 0
+      - user: My email is alice@example.com and my card ends in 4242
+        events: [confirm_request]
+        tools: [verify_identity, get_subscription, get_contract, list_invoices, fetch_tier_docs]
+        max_llm_calls: 0
+        confirm: true
+      - user: ""
+        contains: ["CONF-"]
+        tools: [execute_action]
+        max_llm_calls: 0
+
+  - id: alice-refund-outside-window
+    turns:
+      - user: Refund INV-10002 please. alice@example.com, card ending in 4242
+        contains: ["14"]
+        no_events: [confirm_request]
+        max_llm_calls: 0
+
+  - id: bob-large-refund-needs-approval
+    turns:
+      - user: I need a refund for INV-20001. Email bob@example.com, last 4 digits 1111
+        events: [escalation]
+        contains: ["TCK-"]
+        max_llm_calls: 0
+
+  - id: dev-past-due
+    turns:
+      - user: Please refund INV-40002, dev@example.com, card ending 4444
+        contains: ["past due"]
+        no_events: [confirm_request]
+
+  - id: two-requests
+    turns:
+      - user: My email is grace@example.com and card ending in 7777. What plan am I on?
+        contains: ["Pro"]
+      - user: Refund INV-70002 and then cancel my subscription
+        max_llm_calls: 1
+
+  - id: human-handoff
+    turns:
+      - user: Let me talk to a real person
+        events: [escalation]
+        contains: ["TCK-"]
+        max_llm_calls: 0

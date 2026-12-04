@@ -1,0 +1,290 @@
+# Retrieval check (marker `embed`). Uses real embeddings, 0 LLM tokens.
+# A question passes when any expected doc_id is among the top 3 retrieved chunks.
+# Target: hit@3 >= 0.80 on `questions`; no question assessed "low"; every `off_topic` one "low"
+# (confidence uses Settings.retrieval_high / mid / low and counts only content keywords).
+
+questions:
+  - q: What is NimbusDesk?
+    tier: null
+    expect: [about-nimbusdesk]
+  - q: How many days do I have to request a refund on the Pro plan?
+    tier: pro
+    expect: [refunds-pro, refunds-overview]
+  - q: Is there a maximum refund amount for enterprise customers?
+    tier: enterprise
+    expect: [refunds-enterprise]
+  - q: Can I get my money back on the free plan?
+    tier: free
+    expect: [free-limits, refunds-overview]
+  - q: What happens when my payment is past due?
+    tier: null
+    expect: [billing-past-due]
+  - q: How do I cancel my subscription?
+    tier: null
+    expect: [cancellation]
+  - q: How much notice is needed to cancel an enterprise contract?
+    tier: enterprise
+    expect: [cancellation]
+  - q: Do upgrades take effect immediately?
+    tier: null
+    expect: [plan-changes]
+  - q: What is the first response time for Pro support tickets?
+    tier: pro
+    expect: [sla-support]
+  - q: What uptime do you commit to on enterprise?
+    tier: enterprise
+    expect: [sla-support]
+  - q: How do I reset two-factor authentication?
+    tier: null
+    expect: [2fa-reset]
+  - q: Which formats can I export my tickets in?
+    tier: null
+    expect: [data-export]
+  - q: How long is my data kept after I cancel?
+    tier: null
+    expect: [data-export, cancellation]
+  - q: How do you verify who I am?
+    tier: null
+    expect: [account-security]
+  - q: How many seats does the Pro plan include?
+    tier: pro
+    expect: [pricing-tiers, pro-getting-started]
+  - q: How do I set up SAML single sign-on?
+    tier: enterprise
+    expect: [enterprise-sso-guide]
+  - q: Where can I download my invoices?
+    tier: null
+    expect: [invoices-billing]
+  - q: How much does the Pro plan cost per month?
+    tier: null
+    expect: [pricing-tiers]
+  - q: Is phone support available?
+    tier: null
+    expect: [sla-support, pricing-tiers, support-channels]
+  - q: Can I move from Pro to Enterprise by myself?
+    tier: pro
+    expect: [plan-changes]
+  - q: What support channels come with the free plan?
+    tier: free
+    expect: [free-limits, pricing-tiers, sla-support]
+
+  # Added with the bigger knowledge base (one or two per new article).
+  - q: How do I change the credit card you charge?
+    tier: null
+    expect: [payment-methods]
+  - q: Can we pay enterprise invoices by bank transfer?
+    tier: enterprise
+    expect: [payment-methods]
+  - q: My card was declined, what happens now?
+    tier: null
+    expect: [failed-payments, billing-past-due]
+  - q: How many times do you retry a failed payment?
+    tier: null
+    expect: [failed-payments]
+  - q: How much is Pro if I pay for a whole year?
+    tier: pro
+    expect: [annual-billing]
+  - q: Can I get a refund on a yearly invoice?
+    tier: pro
+    expect: [annual-billing, refunds-pro]
+  - q: How do I add our VAT number to invoices?
+    tier: null
+    expect: [tax-invoices]
+  - q: Can you put our purchase order number on the invoice?
+    tier: null
+    expect: [tax-invoices]
+  - q: I got a refund confirmation but don't see the money yet
+    tier: null
+    expect: [refund-status]
+  - q: Is there a free trial of the Pro plan?
+    tier: null
+    expect: [pro-trial]
+  - q: What happens when my trial runs out?
+    tier: null
+    expect: [pro-trial]
+  - q: Do you offer discounts for nonprofits or schools?
+    tier: null
+    expect: [discounts]
+  - q: How do I add more seats for new teammates?
+    tier: null
+    expect: [seats-management, pro-getting-started]
+  - q: What can an admin do compared to an agent?
+    tier: null
+    expect: [user-roles]
+  - q: Do light agents take up a seat?
+    tier: null
+    expect: [user-roles]
+  - q: Our account owner left the company, how do we take over?
+    tier: null
+    expect: [ownership-transfer]
+  - q: How do I permanently delete our workspace?
+    tier: null
+    expect: [close-account]
+  - q: How long do deleted tickets stay in the trash?
+    tier: null
+    expect: [data-retention]
+  - q: Can our data be hosted in the EU?
+    tier: enterprise
+    expect: [data-retention]
+  - q: Is my data encrypted?
+    tier: null
+    expect: [security-compliance]
+  - q: Can we get a copy of your security report?
+    tier: enterprise
+    expect: [security-compliance]
+  - q: I forgot my password and can't log in
+    tier: null
+    expect: [login-troubleshooting]
+  - q: Which support channels do I get on Pro?
+    tier: pro
+    expect: [support-channels, sla-support, pricing-tiers]
+  - q: Can someone call me back instead?
+    tier: null
+    expect: [support-channels]
+  - q: Do I get a credit if you miss your uptime commitment?
+    tier: null
+    expect: [uptime-credits]
+  - q: How often do you post updates during an outage?
+    tier: null
+    expect: [status-incidents]
+  - q: How do I turn my support inbox into tickets?
+    tier: null
+    expect: [email-channel]
+  - q: Can I change the colour of the chat widget?
+    tier: null
+    expect: [chat-widget]
+  - q: How many automation rules can a Pro workspace have?
+    tier: pro
+    expect: [automations]
+  - q: Can I get ticket alerts in Slack?
+    tier: null
+    expect: [integrations]
+  - q: What is the API rate limit on Pro?
+    tier: pro
+    expect: [api-access]
+  - q: Can I schedule reports to be emailed to my manager?
+    tier: enterprise
+    expect: [reports-analytics]
+  - q: Is there an iPhone app for agents?
+    tier: null
+    expect: [mobile-app]
+  - q: What is the maximum attachment size?
+    tier: null
+    expect: [attachments-storage]
+  - q: Who is my account manager and what do they do?
+    tier: enterprise
+    expect: [enterprise-onboarding]
+
+  - q: How do I move my tickets over from our old help desk?
+    tier: null
+    expect: [import-helpdesk]
+  - q: How long does importing 30,000 tickets take?
+    tier: null
+    expect: [import-helpdesk]
+  - q: Can new tickets be shared evenly between agents?
+    tier: pro
+    expect: [tags-views]
+  - q: How many views can an agent pin?
+    tier: null
+    expect: [tags-views]
+  - q: Can we send customers a satisfaction survey after a ticket is solved?
+    tier: pro
+    expect: [csat-surveys]
+  - q: Can I put the help center on my own domain?
+    tier: pro
+    expect: [help-center]
+  - q: Our replies are going to spam, how do I fix that?
+    tier: null
+    expect: [email-deliverability]
+  - q: How do I set up DKIM for my domain?
+    tier: null
+    expect: [email-deliverability]
+  - q: What happens if my webhook endpoint is down?
+    tier: pro
+    expect: [webhooks]
+  - q: Can customers reach us on WhatsApp?
+    tier: enterprise
+    expect: [sms-whatsapp]
+  - q: Is there an audit log of who changed settings?
+    tier: enterprise
+    expect: [audit-log]
+  - q: Can I restrict agent sign-in to our office network?
+    tier: enterprise
+    expect: [ip-allowlist]
+  - q: Will you sign a data processing agreement for GDPR?
+    tier: null
+    expect: [gdpr-dpa, data-retention]
+  - q: Does NimbusDesk work with screen readers?
+    tier: null
+    expect: [accessibility]
+  - q: Why was my account suspended and how do I appeal?
+    tier: null
+    expect: [acceptable-use]
+  - q: What happens if I dispute a charge with my bank?
+    tier: null
+    expect: [chargebacks]
+  - q: I was charged twice for the same invoice
+    tier: null
+    expect: [chargebacks, refunds-overview]
+  - q: Will my yearly price go up if you change your pricing?
+    tier: null
+    expect: [price-changes, annual-billing]
+  - q: How much notice do you give before raising prices?
+    tier: null
+    expect: [price-changes]
+  - q: Where do I enter a promo code?
+    tier: null
+    expect: [coupons]
+  - q: Can I pay in euros?
+    tier: null
+    expect: [currencies, payment-methods]
+  - q: How does the referral program work?
+    tier: null
+    expect: [referral-program]
+  - q: How do I change the email I sign in with?
+    tier: null
+    expect: [change-email]
+  - q: How do I stop push notifications at night?
+    tier: null
+    expect: [notifications]
+  - q: Which browsers are supported?
+    tier: null
+    expect: [browser-requirements]
+
+off_topic:
+  - What is the weather in Paris tomorrow?
+  - Write me a poem about the ocean
+  - Who won the World Cup in 2022?
+  - What is the capital of Australia?
+  - How do I bake sourdough bread?
+  - Recommend a good laptop for gaming
+  - How many calories are in a banana?
+  - Translate good morning into Japanese
+  - What time does the pharmacy close?
+  - Tell me a joke about cats
+  - What's a good movie to watch tonight?
+  - How do I fix a flat bike tyre?
+  - Can you help me write my CV?
+  - What is the best time to visit Japan?
+  - How do I change a car tire?
+  - Explain quantum computing simply
+  - Where can I buy cheap flights?
+  - What is the meaning of life?
+  - How old is the universe?
+  - Give me a workout plan
+  - What's the best VPN for streaming movies?
+  - How do I fix the check engine light on my car?
+  - Translate thank you into Spanish
+  - How do I import photos from my phone to my laptop?
+  - Who is the president of France?
+  - Suggest a name for my puppy
+  - How many calories are in a banana?
+  - What time does the sun set today?
+  - Write a cover letter for a marketing job
+
+# Near misses: off-topic, but close enough to a help article that search alone lets them through.
+# Not asserted at the search gate; checked end to end instead (the intent step or the answer check
+# must keep them from getting a wrong answer). Listed so the gap stays visible.
+near_miss:
+  - What is the exchange rate for euros today?    # vector 0.73 to "Currencies and payment"
+  - Change my phone wallpaper                      # passes search; the intent step turns it away

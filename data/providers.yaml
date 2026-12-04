@@ -1,0 +1,58 @@
+# LLM providers for LLMRouter. Tried in this order.
+# A provider is used only when its api_key_env variable is set.
+# rpm / tpm are the provider's published free-tier limits; `safety` keeps us below them.
+# Groq numbers read from console.groq.com/docs/rate-limits on 2026-12-01 - check
+# console.groq.com/settings/limits for your own account.
+# Gemini and OpenRouter numbers are conservative placeholders: Google only shows free-tier limits
+# inside AI Studio, and OpenRouter free models allow 20 requests/minute and 50 requests/day.
+# Verify every model id in the provider's console before going live.
+
+# Cost estimates in the observability drawer are shown at this reference price, so the demo can
+# say "this turn would cost $X on a paid model". Actual cost is $0 on free tiers.
+reference_price:
+  label: Small paid model
+  input_per_m: 0.10
+  output_per_m: 0.50
+
+providers:
+  - name: groq-main
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    model: openai/gpt-oss-120b
+    rpm: 30
+    tpm: 8000
+    safety: 0.8
+    free_tier: true
+    extra_body:
+      reasoning_effort: low
+
+  - name: groq-alt
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    model: qwen/qwen3.8-27b
+    rpm: 30
+    tpm: 8000
+    safety: 0.8
+    free_tier: true
+    extra_body:
+      reasoning_format: hidden   # keep Qwen's reasoning out of the reply text
+
+  - name: gemini
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: GEMINI_API_KEY
+    model: gemini-3.5-flash-lite
+    rpm: 5
+    tpm: 50000
+    safety: 0.8
+    free_tier: true
+    extra_body: {}
+
+  - name: openrouter
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    model: openai/gpt-oss-20b:free
+    rpm: 20
+    tpm: 20000
+    safety: 0.8
+    free_tier: true
+    extra_body: {}
